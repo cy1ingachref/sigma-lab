@@ -28,7 +28,8 @@ Expected output: every rule `PASS` with `baseline=0 attack>=1`, ending in
 
 The evaluator (`scripts/evaluate.py`) supports the Sigma subset used here:
 `==`, `contains`, `endswith`, `re`, lists under `contains`, and
-`condition: a or b` / `a and b`.
+`condition: a or b` / `a and b`. **No third-party dependencies** — pure Python
+stdlib, so it runs anywhere CI has Python 3.8+.
 
 ## How it's verifiable
 

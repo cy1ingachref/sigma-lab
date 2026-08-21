@@ -25,15 +25,110 @@ def _indent(line):
     return len(line) - len(line.lstrip(" "))
 
 
-def load_rule(path):
-    """Parse a Sigma rule with PyYAML (standard YAML), then extract the
-    detection selections into the normalized {name: {field: (op, value)}} form."""
-    import yaml
+def _tokenize_yaml(text):
+    """Yield (indent, key, value) for a simple block/flow YAML subset."""
+    tokens = []
+    for raw in text.splitlines():
+        if not raw.strip() or raw.strip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        stripped = raw.strip()
+        if ":" not in stripped:
+            continue
+        key, _, val = stripped.partition(":")
+        key = key.strip()
+        val = val.strip()
+        tokens.append((indent, key, val))
+    return tokens
 
-    doc = yaml.safe_load(open(path, encoding="utf-8"))
+
+def _parse_flow_list(val):
+    """Parse a YAML flow list like [a, 'b c', "-x"] into Python list."""
+    inner = val.strip()[1:-1]  # drop [ ]
+    items, buf, depth, q = [], "", 0, None
+    for ch in inner:
+        if q:
+            buf += ch
+            if ch == q:
+                q = None
+        elif ch in "'\"":
+            q = ch
+            buf += ch
+        elif ch == "[":
+            depth += 1
+            buf += ch
+        elif ch == "]":
+            depth -= 1
+            buf += ch
+        elif ch == "," and depth == 0:
+            items.append(buf.strip())
+            buf = ""
+        else:
+            buf += ch
+    if buf.strip():
+        items.append(buf.strip())
+    return [_unquote(i) for i in items]
+
+
+def _unquote(v):
+    v = v.strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+        return v[1:-1]
+    # int
+    try:
+        return int(v)
+    except ValueError:
+        return v
+
+
+def _build(tokens, idx, indent):
+    """Recursively build a dict from tokens starting at idx with given indent."""
+    node = {}
+    while idx < len(tokens):
+        ind, key, val = tokens[idx]
+        if ind < indent:
+            break
+        if ind > indent:
+            # belongs to a deeper level handled by recursion caller
+            break
+        # value present and not starting a nested block?
+        if val == "":
+            # nested block: find its indent from the next token
+            if idx + 1 < len(tokens) and tokens[idx + 1][0] > indent:
+                child, idx = _build(tokens, idx + 1, tokens[idx + 1][0])
+                node[key] = child
+                continue
+            else:
+                node[key] = None
+                idx += 1
+                continue
+        if val.startswith("["):
+            node[key] = _parse_flow_list(val)
+            idx += 1
+            continue
+        node[key] = _unquote(val)
+        idx += 1
+    return node, idx
+
+
+def parse_yaml(text):
+    tokens = _tokenize_yaml(text)
+    if not tokens:
+        return {}
+    root, _ = _build(tokens, 0, tokens[0][0])
+    return root
+
+
+def load_rule(path):
+    """Parse a Sigma rule with the built-in minimal YAML parser, then extract
+    the detection selections into the normalized {name: {field: (op, value)}} form."""
+    doc = parse_yaml(open(path, encoding="utf-8").read())
     detection = {}
     raw = doc.get("detection", {})
-    for name, block in raw.items():
+    if not isinstance(raw, dict):
+        return detection
+    for raw_name, block in raw.items():
+        name = str(raw_name)
         if name == "condition":
             detection["__condition__"] = block
             continue
@@ -41,7 +136,6 @@ def load_rule(path):
             continue
         sel = {}
         for raw_field, spec in block.items():
-            # Sigma modifier syntax: 'Field|contains' / 'Field|re' etc.
             field = str(raw_field).split("|")[0].lower()
             op = "=="
             if "|" in str(raw_field):
@@ -50,7 +144,6 @@ def load_rule(path):
             if isinstance(spec, dict) and all(
                 k in ("equals", "contains", "endswith", "re") for k in spec
             ):
-                # one-of-modifier form: {contains: [...]}
                 op = next(iter(spec))
                 value = spec[op]
             sel[field] = (OPERATORS.get(op, "eq"), value)

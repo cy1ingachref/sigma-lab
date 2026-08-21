@@ -10,11 +10,7 @@ logsource:
 detection:
   selection:
     EventID: 4104
-    ScriptBlockText|contains:
-      - 'iex'
-      - 'invoke-webrequest'
-      - 'downloadstring'
-      - '-enc '
+    ScriptBlockText|contains: ['iex', 'invoke-webrequest', 'downloadstring', '-enc ']
   condition: selection
 falsepositives:
   - Admin scripts that legitimately fetch content
