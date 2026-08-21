@@ -1,0 +1,24 @@
+title: Suspicious PowerShell Download / Obfuscation
+id: 10000000-0000-0000-0000-000000000002
+status: experimental
+description: Detects PowerShell script-block content typical of download cradles and obfuscation (IEX, Invoke-WebRequest, DownloadString, -enc).
+author: Achref Ferjani
+date: 2026-08-20
+logsource:
+  product: windows
+  service: powershell
+detection:
+  selection:
+    EventID: 4104
+    ScriptBlockText|contains:
+      - 'iex'
+      - 'invoke-webrequest'
+      - 'downloadstring'
+      - '-enc '
+  condition: selection
+falsepositives:
+  - Admin scripts that legitimately fetch content
+level: medium
+tags:
+  - attack.execution
+  - attack.t1059.001

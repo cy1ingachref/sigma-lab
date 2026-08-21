@@ -1,0 +1,24 @@
+title: Anomalous DNS (Tunneling or Tor)
+id: 10000000-0000-0000-0000-000000000003
+status: experimental
+description: Detects DNS queries with very long high-entropy labels (classic DNS-tunneling beacon pattern) or .onion domains (Tor egress).
+author: Achref Ferjani
+date: 2026-08-20
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  dns_tunnel:
+    EventID: 22
+    QueryName|re: '[a-z0-9]{25,}\.(com|net|io)'
+  onion:
+    EventID: 22
+    QueryName|endswith: '.onion'
+  condition: dns_tunnel or onion
+falsepositives:
+  - Rare long legitimate subdomains (CDN cache shards)
+level: high
+tags:
+  - attack.exfiltration
+  - attack.command_and_control
+  - attack.t1071.004

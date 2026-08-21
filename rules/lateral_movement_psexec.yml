@@ -1,0 +1,20 @@
+title: Lateral Movement via PsExec Service
+id: 10000000-0000-0000-0000-000000000001
+status: experimental
+description: Detects creation of the PsExec remote-service binary (PSEXESVC), a classic Windows lateral-movement indicator.
+author: Achref Ferjani
+date: 2026-08-20
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ServiceName|contains: 'PSEXESVC'
+  condition: selection
+falsepositives:
+  - Legitimate PsExec administration (rare; verify source host)
+level: high
+tags:
+  - attack.lateral_movement
+  - attack.t1021.002

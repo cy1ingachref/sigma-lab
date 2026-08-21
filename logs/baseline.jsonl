@@ -1,0 +1,10 @@
+{"EventID":7045,"ServiceName":"wuauserv","Computer":"WS-014","Timestamp":"2026-08-20T09:01:11Z"}
+{"EventID":4104,"ScriptBlockText":"Get-Process -Name explorer","Computer":"WS-022","Timestamp":"2026-08-20T09:03:44Z"}
+{"EventID":4104,"ScriptBlockText":"Write-Host \"scheduled backup complete\"","Computer":"WS-031","Timestamp":"2026-08-20T09:05:02Z"}
+{"EventID":22,"QueryName":"update.microsoft.com","Computer":"WS-014","Timestamp":"2026-08-20T09:06:10Z"}
+{"EventID":22,"QueryName":"cdn.prod.website-files.com","Computer":"WS-022","Timestamp":"2026-08-20T09:07:55Z"}
+{"EventID":22,"QueryName":"mail.google.com","Computer":"WS-031","Timestamp":"2026-08-20T09:08:30Z"}
+{"EventID":10,"TargetImage":"C:\\Windows\\System32\\notepad.exe","GrantedAccess":"0x1000","Computer":"WS-014","Timestamp":"2026-08-20T09:09:12Z"}
+{"EventID":10,"TargetImage":"C:\\Windows\\System32\\lsass.exe","GrantedAccess":"0x1000","Computer":"WS-022","Timestamp":"2026-08-20T09:10:00Z"}
+{"EventID":7045,"ServiceName":"Spooler","Computer":"WS-031","Timestamp":"2026-08-20T09:11:45Z"}
+{"EventID":4104,"ScriptBlockText":"Import-Module ActiveDirectory; Get-ADUser -Filter *","Computer":"WS-014","Timestamp":"2026-08-20T09:12:30Z"}
