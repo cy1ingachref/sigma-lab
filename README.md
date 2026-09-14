@@ -1,12 +1,8 @@
-# sigma-lab
+# sigma-lab — Sigma Detection Lab
 
-A tiny, dependency-light **Sigma detection lab**. Four real Sigma-style rules,
-two synthesized Windows log datasets (clean baseline + planted attack), and a
-test harness that *proves* each rule fires on the attack and stays silent on
-the baseline.
+A tiny, dependency-free Sigma detection lab. Four real Sigma-style rules, two synthesized Windows log datasets (clean baseline + planted attack), and a test harness that proves each rule fires on the attack and stays silent on the baseline.
 
-> Built to be verifiable, not just demonstrative. Run the test and watch it go
-> green.
+> Built to be verifiable, not just demonstrative. Run the test and watch it go green.
 
 ## Rules
 
@@ -23,28 +19,19 @@ the baseline.
 python tests/test_rules.py
 ```
 
-Expected output: every rule `PASS` with `baseline=0 attack>=1`, ending in
-`ALL GREEN ✓`.
-
-The evaluator (`scripts/evaluate.py`) supports the Sigma subset used here:
-`==`, `contains`, `endswith`, `re`, lists under `contains`, and
-`condition: a or b` / `a and b`. **No third-party dependencies** — pure Python
-stdlib, so it runs anywhere CI has Python 3.8+.
+Expected output: every rule `PASS` with `baseline=0 attack>=1`, ending in `ALL GREEN ✓`.
 
 ## How it's verifiable
 
-- `logs/baseline.jsonl` — ordinary admin noise (no attack indicators).
-- `logs/attack.jsonl` — the same noise PLUS one planted event per rule.
-- The harness asserts: **0 matches on baseline**, **≥1 match on attack**.
-  A rule that false-positives on baseline, or misses its own attack, fails CI.
+- `logs/baseline.jsonl` — ordinary admin noise (no attack indicators)
+- `logs/attack.jsonl` — the same noise PLUS one planted event per rule
+- The harness asserts: **0 matches on baseline**, **≥1 match on attack**
 
-So the proof is in the test, not in the prose.
+## Requirements
 
-## Layout
+- Python 3.8+
+- No external dependencies (pure stdlib)
 
-```
-rules/   *.yml   Sigma rules
-logs/    *.jsonl baseline + attack datasets
-scripts/ evaluate.py  dependency-free matcher
-tests/   test_rules.py  green-check harness
-```
+## License
+
+MIT
