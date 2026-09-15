@@ -2,8 +2,10 @@
 
 A tiny, dependency-free Sigma detection lab. Four real Sigma-style rules, two synthesized Windows log datasets (clean baseline + planted attack), and a test harness that proves each rule fires on the attack and stays silent on the baseline.
 
-> Built to be verifiable, not just demonstrative. Run the test and watch it go green.
-
+> Built to be verifiable, not just demonstrative. Run the tests and watch them
+> go green. The harness checks **per-branch coverage**: every selection in an OR
+> rule must fire on its own attack event, so a dead branch can never hide
+> behind a sibling.
 ## Rules
 
 | Rule | Technique | Sigma tag |
@@ -25,7 +27,9 @@ Expected output: every rule `PASS` with `baseline=0 attack>=1`, ending in `ALL G
 
 - `logs/baseline.jsonl` — ordinary admin noise (no attack indicators)
 - `logs/attack.jsonl` — the same noise PLUS one planted event per rule
-- The harness asserts: **0 matches on baseline**, **≥1 match on attack**
+- The harness asserts: **0 matches on baseline**, **≥1 match on attack**, and
+  **every OR selection fires on at least one attack event** (per-branch coverage).
+  A dead selection that never fires is caught, not hidden by a sibling branch.
 
 ## Requirements
 

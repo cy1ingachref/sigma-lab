@@ -10,7 +10,12 @@ logsource:
 detection:
   dns_tunnel:
     EventID: 22
-    QueryName|re: '[a-z0-9]{25,}\.(com|net|io)'
+    # High-entropy label (>=25 alnum chars) anywhere in the FQDN.
+    # Original regex anchored to (com|net|io) TLDs, which missed subdomains
+    # like <random>.example.com — the most common real tunneling pattern.
+    # Removing the TLD anchor makes the rule catch any long random label
+    # followed by a dot, regardless of TLD.
+    QueryName|re: '[a-z0-9]{25,}\.'
   onion:
     EventID: 22
     QueryName|endswith: '.onion'
